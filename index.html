@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayab Communication - Retail POS & Inventory Pro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <!-- Dashboard Header Row with Secure Control Buttons -->
+    <div class="dashboard-header no-print">
+        <h1>📱 Ayab Global Communication</h1>
+        <div class="header-actions">
+            <button id="darkModeToggle" style="background-color: #64748b;">🌓 Dark Mode</button>
+            <button id="logoutBtn" style="background-color: #ef4444;">🔒 Log Out</button>
+        </div>
+    </div>
+
+    <!-- Product Stock Intake Form Section -->
+    <div class="card" id="formCard">
+        <h2>Add New Stock / Product</h2>
+        <form id="productForm" onsubmit="return false;">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="productName">Product Name & Model</label>
+                    <input type="text" id="productName" required placeholder="e.g., iPhone 15 Pro, Oraimo Powerbank 20k">
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Product Category</label>
+                    <select id="productCategory" required>
+                        <option value="GSM Phone">GSM Phone</option>
+                        <option value="Bluetooth Device">Bluetooth Device</option>
+                        <option value="Speaker">Speaker</option>
+                        <option value="Charger">Charger</option>
+                        <option value="Power Bank">Power Bank</option>
+                        <option value="Accessories">Other Accessories</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="wholesaleCost">Wholesale Buying Price (₦)</label>
+                    <input type="number" id="wholesaleCost" required placeholder="Cost Price" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="retailPrice">Retail Selling Price (₦)</label>
+                    <input type="number" id="retailPrice" required placeholder="Selling Price" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="stockQuantity">Initial Stock Quantity</label>
+                    <input type="number" id="stockQuantity" required placeholder="Qty available" min="0">
+                </div>
+            </div>
+            <button type="button" id="productSubmitBtn" onclick="executeProductFormAction()">Add Product to Inventory</button>
+        </form>
+    </div>
+
+    <!-- Main Workspace Card Section -->
+    <div class="card">
+        <!-- Interactive Navigation Tabs -->
+        <div class="tab-container no-print">
+            <button class="tab-btn active" id="tabPOS" onclick="switchView('pos')">🛒 Live POS Checkout</button>
+            <button class="tab-btn" id="tabInventory" onclick="switchView('inventory')">📦 Product Stock Inventory</button>
+            <button class="tab-btn" id="tabSales" onclick="switchView('salesLog')">📜 Sales History Log</button>
+            <button class="tab-btn" id="tabReports" onclick="switchView('reports')">📊 Financial Analytics</button>
+            <button class="tab-btn" id="tabSettings" onclick="switchView('settings')">⚙️ System Settings</button>
+        </div>
+
+        <!-- LIVE POINT OF SALE TERMINAL WORKSPACE -->
+        <div id="posPanel" style="padding-top: 10px; display: none;">
+            <h2>Point of Sale Terminal</h2>
+            
+            <div class="pos-workspace-grid">
+                
+                <!-- LEFT COLUMN: PRODUCT SELECTION & LIVE CARDS -->
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div style="background: var(--border); padding: 14px; border-radius: 6px;">
+                        <label for="posProductSearch" style="margin-bottom: 8px;">🔍 Fast-Find Catalog Search</label>
+                        <input type="text" id="posProductSearch" placeholder="Type model name or category...">
+                        <small style="display: block; margin-top: 5px; color: #64748b;" id="searchMatchCount">Showing all active stock items</small>
+                    </div>
+                    
+                    <label style="font-weight: bold; margin-bottom: -5px;">Tap Items to Add to Cart:</label>
+                    <div id="posProductCatalogGrid" class="pos-catalog-grid">
+                        <!-- Product grid buttons injected dynamically by JS -->
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: LIVE CART & CHECKOUT MANAGEMENT -->
+                <div class="pos-cart-card">
+                    <div>
+                        <h3 style="margin-top: 0; padding-bottom: 10px; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span>🛒 Transaction Cart</span>
+                            <span id="cartItemCountBadge" class="category-badge" style="background: var(--primary); color: white;">0 Items</span>
+                        </h3>
+                        
+                        <div class="pos-cart-table-wrap">
+                            <table class="pos-cart-table">
+                                <thead>
+                                    <tr style="background: var(--dark); color: white;">
+                                        <th style="padding: 8px;">Item Details</th>
+                                        <th style="padding: 8px;">Qty</th>
+                                        <th style="padding: 8px;">Price (₦)</th>
+                                        <th style="padding: 8px; text-align: center;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="posCartTableBody">
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; padding: 30px; color: #64748b;">Cart is empty. Tap products to start.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="border-top: 1px dashed var(--border); padding-top: 15px;">
+                        <div class="form-group" style="margin-bottom: 12px;">
+                            <label for="posCustomerName">Customer Details (Optional)</label>
+                            <input type="text" id="posCustomerName" placeholder="Walk-in Customer">
+                        </div>
+                        
+                        <div style="background: rgba(22, 163, 74, 0.08); padding: 14px; border-radius: 6px; margin-bottom: 15px; border: 1px solid var(--success);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-weight: bold; font-size: 16px; color: var(--text-color);">
+                                <span>Grand Total Payable:</span>
+                                <span id="posCartGrandTotal" style="color: var(--success); font-size: 22px;">₦0</span>
+                            </div>
+                        </div>
+                        
+                        <button type="button" id="completeSaleBtn" style="background-color: var(--success); width: 100%; padding: 14px; font-size: 16px;">
+                            ⚡ Complete Transaction & Print Receipt
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Dynamic Data Panel (Handles Inventory and Sales Logs) -->
+        <div id="logDataPanel">
+            <h2 id="logHeading" style="margin-top: 15px;">Product Stock Inventory</h2>
+            
+            <!-- Live Banner for Sales View Summary -->
+            <div id="archiveSummaryBanner" style="display: none; background: var(--border); padding: 15px; border-radius: 6px; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between;">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <div style="margin: 0; font-size: 15px; font-weight: 600;">📜 Total Items Sold: <span id="archiveCount" style="color: var(--primary);">0</span></div>
+                    <div style="margin: 0; font-size: 18px; font-weight: 800; color: var(--success);">💰 Total Revenue Realized: <span id="archiveFinancesTotal">₦0</span></div>
+                </div>
+                <div style="width: auto;">
+                    <button id="bulkDeleteBtn" style="width: auto; background-color: #ef4444; color: white; padding: 8px 14px; font-size: 13px; border-radius: 4px;" class="no-print">🗑️ Clear Records > 30 Days</button>
+                </div>
+            </div>
+
+            <input type="text" id="searchBox" class="search-box" placeholder="🔍 Search by product name, category, or receipt ID...">
+            
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr id="tableHeaderRow">
+                            <!-- Injected dynamically by JS based on selected view -->
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable">
+                        <!-- JavaScript injects dynamic data rows here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Financial Reports Dashboard Panel -->
+        <div id="reportsPanel" style="display: none; padding-top: 10px;">
+            <h2>Ayab Comm. Financial Ledger</h2>
+            <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Live metrics evaluating asset worth, retail turnover, and calculated profits.</p>
+            
+            <!-- DATE BOUNDARY FILTER CONTAINER -->
+            <div style="background: var(--border); padding: 15px; border-radius: 6px; margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end;" class="no-print">
+                <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 200px;">
+                    <label for="financialPeriodFilter" style="margin-bottom: 0;">📅 Filter Analytics Period</label>
+                    <select id="financialPeriodFilter" onchange="toggleCustomDates(this.value); calculateFinancials();">
+                        <option value="all">All-Time Performance</option>
+                        <option value="today">Today's Ledger</option>
+                        <option value="week">Current Week</option>
+                        <option value="month">Current Month</option>
+                        <option value="custom">Custom Date Range...</option>
+                    </select>
+                </div>
+                
+                <!-- Hidden Custom Range Inputs -->
+                <div id="customDateInputs" style="display: none; flex-wrap: wrap; gap: 12px; align-items: center; flex: 2;">
+                    <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px;">
+                        <label for="analyticsStartDate" style="margin-bottom: 0; font-size: 12px;">Start Date</label>
+                        <input type="date" id="analyticsStartDate" onchange="calculateFinancials();">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 140px;">
+                        <label for="analyticsEndDate" style="margin-bottom: 0; font-size: 12px;">End Date</label>
+                        <input type="date" id="analyticsEndDate" onchange="calculateFinancials();">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card box-blue">
+                    <h4>📦 Asset Inventory Value</h4>
+                    <div class="stat-num" id="statPipeline">₦0</div>
+                    <p>Total retail value of items in stock</p>
+                </div>
+                <div class="stat-card box-orange">
+                    <h4>💵 Wholesale Capital Tied</h4>
+                    <div class="stat-num" id="statDeposits">₦0</div>
+                    <p>Total cost value of items in stock</p>
+                </div>
+                <div class="stat-card box-red">
+                    <h4>⚠️ Low Stock Items</h4>
+                    <div class="stat-num" id="statOutstanding">0</div>
+                    <p>Products with less than 3 units remaining</p>
+                </div>
+                <div class="stat-card box-green">
+                    <h4>🎉 Net Profit Generated</h4>
+                    <div class="stat-num" id="statDailyProfit">₦0</div>
+                    <p id="statTodayDate">Accumulated earnings minus costs</p>
+                </div>
+                <div class="stat-card box-blue">
+                    <h4>🗃️ Total Stock Items</h4>
+                    <div class="stat-num" id="statTotalStock">0</div>
+                    <p>Total units available across all products</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 24px;">
+                <h3 style="margin-top: 0; margin-bottom: 12px; font-size: 16px;">📂 Total Stock Items by Category</h3>
+                <div id="categoryStockBreakdown" class="stats-grid">
+                    <p style="color: #64748b; font-size: 14px; margin: 0;">No stock items available.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings and Backups Configuration Panel -->
+        <div id="settingsPanel" style="display: none; padding-top: 10px;">
+            <div class="settings-grid" id="settingsGrid">
+                
+                <!-- Left Column: Password Management -->
+                <div>
+                    <h2>Security Configuration</h2>
+                    <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Update your administrative username and password details below.</p>
+                    <form id="settingsForm">
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label for="newUsername">Admin Username</label>
+                            <input type="text" id="newUsername" required placeholder="Enter username">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" placeholder="Enter new password (leave blank to keep current)">
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label for="confirmPassword">Confirm New Password</label>
+                            <input type="password" id="confirmPassword" placeholder="Retype password to confirm">
+                        </div>
+                        
+                        
+                        <button type="submit" class="btn-success" style="width: auto;">Save Access Changes</button>
+                    </form>
+                </div>
+
+                <!-- Right Column: Database Cloud/Local Backups -->
+                <div class="backup-column" id="backupSection">
+                    <h2>Database Backup & Restore</h2>
+                    <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Protect your business records. Export your database regularly and save it securely to Google Drive or your email.</p>
+                    
+                    <div style="margin-bottom: 28px;">
+                        <h3>📥 Create Backup</h3>
+                        <p style="font-size: 13px; color: #64748b;">Download your retail inventory and sales ledger as a backup file.</p>
+                        <button id="exportBtn" style="background-color: var(--primary); width: auto;">Download Backup File</button>
+                    </div>
+
+                    <div>
+                        <h3>📤 Restore Database</h3>
+                        <p style="font-size: 13px; color: #64748b;">Upload a previously downloaded backup file to load all items and sales records onto this device.</p>
+                        <input type="file" id="importFile" accept=".json" style="margin-bottom: 15px; border: 1px dashed var(--border); padding: 14px; background: transparent; cursor: pointer;">
+                        <button id="importBtn" class="btn-success" style="width: auto;">Upload & Restore Data</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Receipt Popup Box -->
+<div class="overlay" id="overlay"></div>
+<div class="receipt-popup" id="receiptPopup">
+    <div id="printArea" class="receipt-slip">
+        <h3>AYAB COMMUNICATION</h3>
+        <p class="receipt-subtitle">Thank you for your patronage</p>
+        <hr class="dashed-line">
+        <p><strong>RECEIPT NO:</strong> <span id="recId" class="receipt-id"></span></p>
+        <p><strong>Date & Time:</strong> <span id="recDate"></span></p>
+        <p><strong>Customer:</strong> <span id="recName"></span></p>
+        <hr class="dashed-line">
+        <div style="display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px;">
+            <span>Item Description</span>
+            <span>Qty x Price</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+            <span id="recItemDetails">Product Name</span>
+            <span id="recQtyPrice" style="text-align: right; white-space: nowrap;">1 x ₦0</span>
+        </div>
+        <hr class="dashed-line">
+        <p style="font-size: 16px;"><b>Total Paid: <span id="recTotal">₦0</span></b></p>
+    </div>
+    <div class="modal-buttons no-print">
+        <button onclick="window.print()" class="btn-success">🖨️ Print Receipt</button>
+        <button onclick="closeReceipt()" class="btn-dark">Close</button>
+    </div>
+</div>
+
+<!-- Product Intake Form Controller -->
+<script>
+    function executeProductFormAction() {
+        const nameInput = document.getElementById('productName');
+        const catInput = document.getElementById('productCategory');
+        const costInput = document.getElementById('wholesaleCost');
+        const priceInput = document.getElementById('retailPrice');
+        const qtyInput = document.getElementById('stockQuantity');
+        const btnElement = document.getElementById('productSubmitBtn');
+
+        const nameVal = nameInput ? nameInput.value.trim() : '';
+        const catVal = catInput ? catInput.value : '';
+        const costPrice = costInput ? parseFloat(costInput.value) || 0 : 0;
+        const sellingPrice = priceInput ? parseFloat(priceInput.value) || 0 : 0;
+        const initialQty = qtyInput ? parseInt(qtyInput.value) || 0 : 0;
+
+        if (!nameVal || !catVal || !qtyInput || qtyInput.value === "") {
+            alert("⚠️ Error: Please fill out the Product Name, Category, and Stock Quantity completely!");
+            return;
+        }
+
+        let productsRegistry = JSON.parse(localStorage.getItem('ayab_products_db')) || [];
+
+        if (window.editingProductId) {
+            const prodIndex = productsRegistry.findIndex(p => p.id === window.editingProductId);
+            if (prodIndex !== -1) {
+                productsRegistry[prodIndex].name = nameVal;
+                productsRegistry[prodIndex].category = catVal;
+                productsRegistry[prodIndex].cost = costPrice;
+                productsRegistry[prodIndex].price = sellingPrice;
+                productsRegistry[prodIndex].qty = initialQty;
+            }
+            window.editingProductId = null;
+            if (btnElement) {
+                btnElement.innerText = "Add Product to Inventory";
+                btnElement.style.backgroundColor = "";
+            }
+        } else {
+            const uniqueID = 'PROD-' + Math.floor(1000 + Math.random() * 9000);
+            const productPackage = {
+                id: uniqueID,
+                dateAdded: new Date().toLocaleDateString(),
+                name: nameVal,
+                category: catVal,
+                cost: costPrice,
+                price: sellingPrice,
+                qty: initialQty
+            };
+            productsRegistry.push(productPackage);
+        }
+
+        localStorage.setItem('ayab_products_db', JSON.stringify(productsRegistry));
+
+        if (typeof products !== 'undefined') {
+            products = productsRegistry;
+        }
+
+        const formSelector = document.getElementById('productForm');
+        if (formSelector) formSelector.reset();
+
+        if (typeof populatePOSDropdown === 'function') populatePOSDropdown();
+        if (typeof renderTable === 'function') renderTable();
+
+        alert("✔️ Inventory Records Successfully Updated!");
+    }
+</script>
+
+<script src="app.js"></script>
+</body>
+</html>

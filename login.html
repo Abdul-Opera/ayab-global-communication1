@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayab Communication - Secure POS Access</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .login-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            transition: background-color 0.3s;
+            margin: -20px;
+        }
+
+        .premium-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%);
+            color: #ffffff;
+            padding: 32px 18px;
+            text-align: center;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .header-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header-content h1 {
+            font-size: 28px;
+            margin: 0;
+            letter-spacing: 0.5px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .header-badge {
+            background-color: var(--primary);
+            padding: 5px 12px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .login-main {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 28px 16px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 28px 24px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .card-title {
+            margin-top: 0;
+            margin-bottom: 22px;
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            background-color: #fee2e2;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 18px;
+            display: none;
+            font-weight: 600;
+            text-align: center;
+            border: 1px solid #fca5a5;
+        }
+
+        .status-msg {
+            color: #15803d;
+            background-color: #dcfce7;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 18px;
+            display: none;
+            font-weight: 600;
+            text-align: center;
+            border: 1px solid #86efac;
+        }
+
+        .login-card input {
+            font-size: 16px;
+            padding: 12px;
+            min-height: 44px;
+        }
+
+        .login-card button[type="submit"] {
+            width: 100%;
+            padding: 14px;
+            min-height: 46px;
+            font-size: 16px;
+        }
+
+        .reset-toggle-wrap {
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .reset-link-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            padding: 6px 8px;
+            min-height: auto;
+            width: auto;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .reset-panel {
+            display: none;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .reset-panel h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+        }
+
+        .reset-panel p {
+            margin: 0 0 14px 0;
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.45;
+        }
+
+        .reset-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .reset-actions button {
+            flex: 1;
+            min-height: 42px;
+            font-size: 14px;
+            padding: 10px 12px;
+        }
+
+        .premium-footer {
+            background-color: var(--dark);
+            color: #94a3b8;
+            padding: 22px 16px;
+            text-align: center;
+            font-size: 13px;
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+            line-height: 1.5;
+        }
+
+        .footer-links {
+            margin-bottom: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        @media (max-width: 480px) {
+            .premium-header {
+                padding: 24px 14px;
+            }
+
+            .header-content h1 {
+                font-size: 22px;
+            }
+
+            .login-main {
+                padding: 20px 12px;
+            }
+
+            .login-card {
+                padding: 22px 18px;
+                border-radius: 10px;
+            }
+
+            .reset-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrapper">
+
+    <!-- Retail Store Header -->
+    <header class="premium-header">
+        <div class="header-content">
+            <span class="header-badge">Phones & Smart Accessories Hub</span>
+            <h1>📱 Ayab Global Communication</h1>
+        </div>
+    </header>
+
+    <!-- Center Login Box Area -->
+    <main class="login-main">
+        <div class="login-card">
+            <h2 class="card-title">Sign In</h2>
+
+            <div class="error-msg" id="errorMsg">❌ Incorrect Username or Password!</div>
+            <div class="status-msg" id="statusMsg"></div>
+
+            <form id="loginForm">
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required placeholder="Enter admin username" autocomplete="username">
+                </div>
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter secure password" autocomplete="current-password">
+                </div>
+                <button type="submit">Open POS Terminal →</button>
+            </form>
+
+            <div class="reset-toggle-wrap">
+                <button type="button" class="reset-link-btn" id="toggleResetBtn">Forgot username or password? Reset credentials</button>
+            </div>
+
+            <div class="reset-panel" id="resetPanel">
+                <h3>Reset Login & Admin Credentials</h3>
+                <p>Enter the recovery phrase to restore default credentials (<strong>admin</strong> / <strong>12345</strong> and Admin Mode <strong>67890</strong>), or set a new login password right away.</p>
+
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="recoveryPhrase">Recovery Phrase</label>
+                    <input type="password" id="recoveryPhrase" placeholder="Enter recovery phrase" autocomplete="off">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label for="resetUsername">New Username (Optional)</label>
+                    <input type="text" id="resetUsername" placeholder="Default: admin" autocomplete="off">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 6px;">
+                    <label for="resetPassword">New Login Password (Optional)</label>
+                    <input type="password" id="resetPassword" placeholder="Leave blank for default: 12345" autocomplete="new-password">
+                </div>
+
+                <div class="reset-actions">
+                    <button type="button" id="applyCustomResetBtn" class="btn-success">Save New Credentials</button>
+                    <button type="button" id="restoreDefaultsBtn" class="btn-dark">Restore Defaults</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Retail Store Footer -->
+    <footer class="premium-footer">
+        <div class="footer-links">
+            <strong>Ayab Communication</strong>
+            <span>|</span>
+            <span>Retail & POS Management System v3.0 Pro</span>
+        </div>
+        <div>&copy; 2026 Ayab Communication Inventory Terminal. All Rights Reserved.</div>
+    </footer>
+
+</div>
+
+<script>
+    const DEFAULT_WORKSHOP_USER = 'admin';
+    const DEFAULT_WORKSHOP_PASS = '12345';
+    const DEFAULT_ADMIN_MODE_PASS = '67890';
+    const RECOVERY_PHRASE = 'AYAB-RESET-2026';
+
+    function seedDefaultCredentialsIfMissing() {
+        if (!localStorage.getItem('workshop_user')) {
+            localStorage.setItem('workshop_user', DEFAULT_WORKSHOP_USER);
+        }
+        if (!localStorage.getItem('workshop_pass')) {
+            localStorage.setItem('workshop_pass', DEFAULT_WORKSHOP_PASS);
+        }
+        if (!localStorage.getItem('admin_mode_pass')) {
+            localStorage.setItem('admin_mode_pass', DEFAULT_ADMIN_MODE_PASS);
+        }
+    }
+
+    seedDefaultCredentialsIfMissing();
+
+    const loginForm = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const statusMsg = document.getElementById('statusMsg');
+    const toggleResetBtn = document.getElementById('toggleResetBtn');
+    const resetPanel = document.getElementById('resetPanel');
+    const recoveryPhraseInput = document.getElementById('recoveryPhrase');
+    const resetUsernameInput = document.getElementById('resetUsername');
+    const resetPasswordInput = document.getElementById('resetPassword');
+    const applyCustomResetBtn = document.getElementById('applyCustomResetBtn');
+    const restoreDefaultsBtn = document.getElementById('restoreDefaultsBtn');
+
+    const savedTheme = localStorage.getItem('ayabAppTheme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    if (localStorage.getItem('isRepairAppLoggedIn') === 'true') {
+        window.location.href = 'index.html';
+    }
+
+    function showStatusMessage(message) {
+        errorMsg.style.display = 'none';
+        statusMsg.innerText = message;
+        statusMsg.style.display = 'block';
+    }
+
+    function showErrorMessage(message) {
+        statusMsg.style.display = 'none';
+        errorMsg.innerText = message;
+        errorMsg.style.display = 'block';
+    }
+
+    toggleResetBtn.addEventListener('click', function () {
+        const isOpen = resetPanel.style.display === 'block';
+        resetPanel.style.display = isOpen ? 'none' : 'block';
+    });
+
+    function verifyRecoveryPhrase() {
+        const phrase = recoveryPhraseInput.value.trim();
+        if (phrase !== RECOVERY_PHRASE) {
+            showErrorMessage("❌ Invalid Recovery Phrase! Credentials were not changed.");
+            return false;
+        }
+        return true;
+    }
+
+    restoreDefaultsBtn.addEventListener('click', function () {
+        if (!verifyRecoveryPhrase()) return;
+
+        localStorage.setItem('workshop_user', DEFAULT_WORKSHOP_USER);
+        localStorage.setItem('workshop_pass', DEFAULT_WORKSHOP_PASS);
+        localStorage.setItem('admin_mode_pass', DEFAULT_ADMIN_MODE_PASS);
+
+        document.getElementById('username').value = DEFAULT_WORKSHOP_USER;
+        document.getElementById('password').value = '';
+        recoveryPhraseInput.value = '';
+        resetUsernameInput.value = '';
+        resetPasswordInput.value = '';
+        resetPanel.style.display = 'none';
+
+        showStatusMessage("✔️ Credentials restored to default (User: admin | Pass: 12345 | Admin Pass: 67890).");
+    });
+
+    applyCustomResetBtn.addEventListener('click', function () {
+        if (!verifyRecoveryPhrase()) return;
+
+        const nextUser = resetUsernameInput.value.trim() || DEFAULT_WORKSHOP_USER;
+        const nextPass = resetPasswordInput.value || DEFAULT_WORKSHOP_PASS;
+
+        localStorage.setItem('workshop_user', nextUser);
+        localStorage.setItem('workshop_pass', nextPass);
+
+        document.getElementById('username').value = nextUser;
+        document.getElementById('password').value = '';
+        recoveryPhraseInput.value = '';
+        resetUsernameInput.value = '';
+        resetPasswordInput.value = '';
+        resetPanel.style.display = 'none';
+
+        showStatusMessage(`✔️ Login credentials updated for user "${nextUser}".`);
+    });
+
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const userIn = document.getElementById('username').value.trim();
+        const passIn = document.getElementById('password').value;
+
+        const currentSystemUser = localStorage.getItem('workshop_user');
+        const currentSystemPass = localStorage.getItem('workshop_pass');
+
+        if (userIn === currentSystemUser && passIn === currentSystemPass) {
+            statusMsg.style.display = 'none';
+            errorMsg.style.display = 'none';
+            localStorage.setItem('isRepairAppLoggedIn', 'true');
+            window.location.href = 'index.html';
+        } else {
+            showErrorMessage("❌ Incorrect Username or Password!");
+            document.getElementById('password').value = '';
+        }
+    });
+</script>
+</body>
+</html>
